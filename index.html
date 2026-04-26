@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Live</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+}
+
+video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* HEADER */
+#header {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  color: white;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: url("https://media.discordapp.net/attachments/1320750478619054153/1497941012545277992/image.jpg?ex=69ef59c7&is=69ee0847&hm=19e5787138d7758f087f7cc94608cb36a3d040197c1b3fb28364a7f329d6de57&=&format=webp&width=990&height=825") center/cover;
+  border: 2px solid white;
+}
+
+.username {
+  font-weight: bold;
+}
+
+.live {
+  background: red;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+#viewers {
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+/* CHAT */
+#chat {
+  position: absolute;
+  bottom: 90px;
+  left: 10px;
+  right: 80px;
+  color: white;
+  font-size: 14px;
+}
+
+.msg {
+  margin: 4px 0;
+  animation: fadeIn 0.3s forwards;
+}
+
+.user {
+  font-weight: bold;
+}
+
+.system {
+  opacity: 0.7;
+  font-size: 13px;
+}
+
+.donation {
+  color: #00ffcc;
+  font-weight: bold;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+
+/* INPUT */
+#input {
+  position: absolute;
+  bottom: 20px;
+  left: 10px;
+  right: 80px;
+}
+
+#input input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 25px;
+  border: none;
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+/* SIDE */
+#side {
+  position: absolute;
+  bottom: 100px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  color: white;
+  font-size: 22px;
+}
+
+/* HEART */
+.heart {
+  position: absolute;
+  bottom: 80px;
+  right: 20px;
+  animation: float 2s linear forwards;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); opacity: 1;}
+  100% { transform: translateY(-300px); opacity: 0;}
+}
+
+/* POPUP DONATION */
+.donation-popup {
+  position: absolute;
+  left: 50%;
+  bottom: 160px;
+  transform: translateX(-50%);
+  background: linear-gradient(45deg, #ff00cc, #7a00ff, #00d4ff);
+  padding: 18px 26px;
+  border-radius: 24px;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  animation: popupAnim 3.2s ease forwards;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+  min-width: 240px;
+}
+
+.donation-popup span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.95;
+}
+
+@keyframes popupAnim {
+  0% { opacity: 0; transform: translate(-50%, 30px) scale(0.9);}
+  10% { opacity: 1; transform: translate(-50%, 0) scale(1);}
+  80% { opacity: 1;}
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1.05);}
+}
+</style>
+</head>
+
+<body>
+
+<video id="video" autoplay muted playsinline></video>
+
+<div id="header">
+  <div class="left">
+    <div class="avatar"></div>
+    <div>
+      <div class="username">y4n1._._</div>
+      <div>
+        <span class="live">LIVE</span>
+        <span id="viewers">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="chat"></div>
+
+<div id="input">
+  <input placeholder="Ajouter un commentaire..." />
+</div>
+
+<div id="side">
+  <div onclick="spawnHeart()">❤️</div>
+</div>
+
+<script>
+// CAMERA
+navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+.then(stream => document.getElementById("video").srcObject = stream)
+.catch(() => alert("Autorise la caméra"));
+
+// ELEMENTS
+const chat = document.getElementById("chat");
+
+// VIEWERS
+let viewers = 1200;
+
+const maxViewers = 450000;
+let phase = 0;
+function updateViewers(){
+
+  if(viewers < 50000){
+    // croissance rapide
+    viewers += Math.random() * 5000;
+  }
+  else if(viewers < 200000){
+    // accélération viral
+    viewers += Math.random() * 12000;
+  }
+  else if(viewers < 350000){
+    // plateau haut + poussées
+    viewers += Math.random() * 8000 - 2000;
+  }
+  else {
+    // stabilisation vers 450k
+    viewers += Math.random() * 3000 - 1500;
+  }
+
+  if(viewers > maxViewers) viewers = maxViewers;
+
+  document.getElementById("viewers").textContent =
+    Math.floor(viewers).toLocaleString();
+}
+setInterval(updateViewers, 300);
+
+// USERS
+const users = [
+  {name:"leo.live", style:"hype"},
+  {name:"emma_yt", style:"normal"},
+  {name:"dark77", style:"short"},
+  {name:"nina.off", style:"emoji"},
+  {name:"alex.mp4", style:"react"},
+  {name:"tom.fr", style:"normal"},
+  {name:"luna_x", style:"emoji"},
+  {name:"noah_stream", style:"hype"},
+  {name:"chris_irl", style:"short"},
+  {name:"zoe_live", style:"react"},
+  {name:"matt_p", style:"normal"},
+  {name:"aya.off", style:"emoji"},
+  {name:"leo_zz", style:"hype"},
+  {name:"iris.tv", style:"react"},
+  {name:"maxime_99", style:"short"},
+  {name:"sarah.liv", style:"normal"},
+  {name:"nicolas.x", style:"emoji"},
+  {name:"julie_live", style:"hype"}
+];
+
+const styles = {
+  hype: [
+    "WOOOOOW 🔥🔥",
+    "INCROYABLE",
+    "GOOOO",
+    "ÇA PART EN LIVE 🔥",
+    "trop fort !!!"
+  ],
+  normal: [
+    "trop bien",
+    "j’aime bien",
+    "stylé",
+    "incroyable live",
+    "c’est propre"
+  ],
+  short: [
+    "mdr",
+    "wow",
+    "ok",
+    "??",
+    "ptdr"
+  ],
+  emoji: [
+    "🔥🔥🔥",
+    "😂😂😂",
+    "😍😍",
+    "💀💀",
+    "🙌🙌"
+  ],
+  react: [
+    "PTDRRRR",
+    "mais non 😭",
+    "jpp",
+    "c’est abusé",
+    "incroyable 😂"
+  ]
+};
+
+const donationMessages = [
+  "Continue comme ça 🔥",
+  "T’es le meilleur 😍",
+  "Force à toi 💪",
+  "Incroyable live !!",
+  "Je te soutiens 🙌",
+  "Let's gooooo 🔥"
+];
+
+let lastMessages = [];
+
+// RANDOM
+function r(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// TYPO
+function typo(text){
+  if(Math.random() < 0.3){
+    return text.slice(0,-1);
+  }
+  return text;
+}
+
+// ADD MESSAGE
+function addMessage(user, text, type="normal"){
+  const div = document.createElement("div");
+
+  if(type === "system") div.className = "msg system";
+  else if(type === "donation") div.className = "msg donation";
+  else div.className = "msg";
+
+  if(type === "normal"){
+    div.innerHTML = `<span class="user">${user}</span> ${text}`;
+  } else {
+    div.textContent = text;
+  }
+
+  chat.appendChild(div);
+
+  if(chat.children.length > 20){
+    chat.removeChild(chat.firstChild);
+  }
+}
+
+// GENERATE MESSAGE
+function generateMessage(){
+  const user = r(users);
+  let msg = r(styles[user.style]);
+
+  if(lastMessages.length && Math.random() < 0.2){
+    const target = r(lastMessages);
+    msg = "@" + target.user + " " + r(["grave", "ptdr", "exact"]);
+  }
+
+  msg = typo(msg);
+
+  return {user: user.name, text: msg};
+}
+
+// LOOP CHAT
+function chatLoop(){
+  const m = generateMessage();
+  lastMessages.push(m);
+  if(lastMessages.length > 10) lastMessages.shift();
+
+  addMessage(m.user, m.text);
+
+  setTimeout(chatLoop, 300 + Math.random()*1200);
+}
+chatLoop();
+
+// EVENTS
+const joinNames = ["max_92","lina.off","quentin_live","sarah.mp4","noa_yt"];
+const donationAmounts = [100,50,1000,200,500];
+
+function joinEvent(){
+  addMessage("", r(joinNames) + " a rejoint le live", "system");
+}
+
+function donationEvent(){
+  const name = r(joinNames);
+  const amount = r(donationAmounts);
+  const message = r(donationMessages);
+
+  // 💬 message dans le chat
+  addMessage("", `💸 ${name} a envoyé ${amount}€`, "donation");
+
+  // 🎉 popup visuel
+  const popup = document.createElement("div");
+  popup.className = "donation-popup";
+  popup.innerHTML = `
+    💸 ${name} - ${amount}€<br>
+    <span style="font-weight: normal;">${message}</span>
+  `;
+
+  document.body.appendChild(popup);
+
+  setTimeout(() => popup.remove(), 3000);
+}
+
+function joinWave(){
+  let count = Math.floor(Math.random()*5)+3;
+  for(let i=0;i<count;i++){
+    setTimeout(joinEvent, i*300);
+  }
+}
+
+function eventLoop(){
+  let rand = Math.random();
+
+  if(rand < 0.4) joinEvent();
+  else if(rand < 0.7) joinWave();
+  else donationEvent();
+
+  setTimeout(eventLoop, 1200 + Math.random()*2500);
+}
+eventLoop();
+
+// HEARTS
+function spawnHeart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),2000);
+}
+
+setInterval(()=>{
+  if(Math.random() < 0.7) spawnHeart();
+},400);
+
+</script>
+
+</body>
+</html>
